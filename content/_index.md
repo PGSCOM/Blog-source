@@ -1,7 +1,6 @@
 ---
 title: "Blog de PGSCOM"
 description: "Blog personal sobre desarrollo web, tutoriales de tecnología, homelab y experimentos con servidores."
-layout: "profile"
 ---
 
 ¡Hola! 👋 Soy Pablo. 
