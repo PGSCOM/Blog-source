@@ -2,9 +2,8 @@
 <script>
     // Función para obtener el tema actual de Blowfish
     function getGiscusTheme() {
-        // Blowfish usa 'appearance' en localStorage
-        const appearance = localStorage.getItem('appearance') || 'light';
-        return appearance === 'dark' ? 'dark' : 'light';
+        // Blowfish aplica la clase 'dark' en <html> (incluye preferencia del sistema)
+        return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     }
 
     // Función para actualizar el tema de giscus
@@ -22,7 +21,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         const giscusAttributes = {
             "src": "https://giscus.app/client.js",
-            "data-repo": "PGSCOM/blog",
+            "data-repo": "PGSCOM/Blog-source",
             "data-repo-id": "R_kgDONtqgrw",
             "data-category": "Comentarios Blog",
             "data-category-id": "DIC_kwDONtqgr84Cmnae",
