@@ -1,6 +1,6 @@
 {{/* Formulario de la newsletter. El script de Turnstile (Cloudflare) solo se carga
      cuando alguien toca el campo: quien no se suscribe no descarga nada de terceros. */}}
-<form class="nl" novalidate data-sitekey="{{ site.Params.newsletter.turnstileSiteKey }}" data-api="{{ site.Params.newsletter.api }}">
+<form class="nl" novalidate data-sitekey="{{ site.Params.newsletter.turnstileSiteKey }}">
   <label class="nl-lead" for="nl-email-{{ .File.UniqueID | default "x" }}">
     <strong>¿Te aviso cuando publique algo nuevo?</strong>
     Un correo por artículo, nada más. Te puedes dar de baja en cualquier momento.
@@ -82,7 +82,7 @@
       try {
         await ensureWidget()
         if (!token) await new Promise((r) => (waiting = r))
-        const res = await fetch(form.dataset.api + "/api/subscribe", {
+        const res = await fetch('/api/subscribe', {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ email: input.value, turnstile: token }),
         })
