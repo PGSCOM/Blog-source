@@ -17,6 +17,6 @@ build:
   list: never
 ---
 
-Un último paso: pulsa el botón y empezarás a recibir los nuevos artículos.
+Pulsa el botón y empezarás a recibir los nuevos artículos.
 
 {{< newsletter-accion confirmar >}}

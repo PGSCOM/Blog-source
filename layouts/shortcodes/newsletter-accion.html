@@ -33,7 +33,7 @@
       if (!res.ok) throw new Error(data.error || 'Algo ha fallado. Inténtalo de nuevo.')
       btn.hidden = true
       history.replaceState(null, '', location.pathname) // quita el código de la barra de direcciones
-      say({{ if $confirm }}'Hecho. Te escribiré cuando publique algo nuevo.'{{ else }}'Hecho. Tu email se ha borrado y no recibirás más correos.'{{ end }})
+      say({{ if $confirm }}'Hecho. Te llegará lo que publique en el futuro.'{{ else }}'Hecho. Tu email se ha borrado y no recibirás más correos.'{{ end }})
     } catch (e) { say(e.message, true); btn.disabled = false }
   })
 })()

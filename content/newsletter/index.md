@@ -13,6 +13,6 @@ showEdit: false
 sharingLinks: false
 ---
 
-Cada vez que publico un artículo, te llega un correo con él. Ni más correos, ni publicidad, ni seguimiento de si lo abres o no.
+Cada vez que publico un artículo, te llega un correo con él. No te mandaré más, ni tampoco habrá ningún tipo de seguimiento. Puedes darte de baja en cualquier momento.
 
 {{< newsletter >}}

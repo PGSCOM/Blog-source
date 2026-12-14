@@ -3,7 +3,7 @@
 <form class="nl" novalidate data-sitekey="{{ site.Params.newsletter.turnstileSiteKey }}" data-api="{{ site.Params.newsletter.api }}">
   <label class="nl-lead" for="nl-email-{{ .File.UniqueID | default "x" }}">
     <strong>¿Te aviso cuando publique algo nuevo?</strong>
-    Un correo por artículo, nada más. Te das de baja con un clic.
+    Un correo por artículo, nada más. Te puedes dar de baja en cualquier momento.
   </label>
   <div class="nl-row">
     <input id="nl-email-{{ .File.UniqueID | default "x" }}" class="nl-input" type="email" name="email"
@@ -12,7 +12,7 @@
   </div>
   <div class="nl-captcha"></div>
   <p class="nl-msg" role="status" aria-live="polite"></p>
-  <p class="nl-fine">Solo guardo tu email y lo uso únicamente para esto. <a href="/privacidad/">Privacidad</a></p>
+  <p class="nl-fine">Solo guardo tu email y lo uso únicamente para esto. <a style="color: blue;" href="/privacidad/">Privacidad</a></p>
 </form>
 
 {{ if not (.Scratch.Get "nl-assets") }}{{ .Scratch.Set "nl-assets" true }}
@@ -89,7 +89,7 @@
         const data = await res.json().catch(() => ({ error: 'La verificación de seguridad ha fallado. Recarga la página e inténtalo otra vez.' }))
         if (!res.ok) throw new Error(data.error)
         form.querySelector('.nl-row').hidden = true
-        say('Listo. Te he enviado un correo: abre el enlace para confirmar la suscripción.')
+        say('Listo. Abre el enlace del correo para confirmar la suscripción.')
       } catch (err) {
         say(err.message === 'turnstile' || !err.message ? 'Algo ha fallado. Inténtalo de nuevo.' : err.message, true)
         token = null; if (widget !== null) turnstile.reset(widget)

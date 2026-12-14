@@ -17,6 +17,6 @@ build:
   list: never
 ---
 
-Al pulsar el botón se borra tu email de la lista para siempre. No queda ninguna copia.
+Borraré tu email completamente y no recibirás más correos.
 
 {{< newsletter-accion baja >}}
