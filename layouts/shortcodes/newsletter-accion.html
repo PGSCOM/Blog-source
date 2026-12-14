@@ -1,0 +1,57 @@
+{{/* Botón de confirmar o darse de baja. El token llega en el fragmento (#t=...), que el navegador
+     nunca envía a ningún servidor. Se pide un clic (no se hace al cargar) para que los
+     escáneres de enlaces del correo no confirmen ni den de baja a nadie por su cuenta.
+     Turnstile deja la cookie que pide la regla WAF de /api/* y el token que comprueba el Worker. */}}
+{{ $confirm := eq (.Get 0) "confirmar" }}
+<div class="nla" data-sitekey="{{ site.Params.newsletter.turnstileSiteKey }}">
+  <button class="nl-btn" type="button" disabled>{{ if $confirm }}Confirmar mi suscripción{{ else }}Darme de baja{{ end }}</button>
+  <div class="nla-captcha"></div>
+  <p class="nl-msg" role="status" aria-live="polite"></p>
+</div>
+<style>
+  .nla { margin: 1.5rem 0 2rem; }
+  .nla .nl-btn { padding: .7rem 1.3rem; border: 0; border-radius: .375rem; cursor: pointer; font: inherit;
+                 font-weight: 600; background: rgb(var(--color-primary-700)); color: #fff; transition: background-color .15s; }
+  .nla .nl-btn:hover { background: rgb(var(--color-primary-800)); }
+  .nla .nl-btn:disabled { opacity: .6; cursor: progress; }
+  .nla-captcha:not(:empty) { margin-top: .75rem; }
+  .nla .nl-msg { margin: .8rem 0 0; min-height: 1.5em; font-weight: 500; }
+  .nla .nl-msg.err { color: #b42318; }
+  .dark .nla .nl-msg.err { color: #fda29b; }
+</style>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling.previousElementSibling
+  const btn = root.querySelector('button'), msg = root.querySelector('.nl-msg')
+  const token = new URLSearchParams(location.hash.slice(1)).get('t')
+  const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err) }
+  if (!token) { btn.hidden = true; say('Falta el código del enlace. Ábrelo directamente desde el correo.', true); return }
+  let human = null, widget
+  window.__nlaTs = () => {
+    widget = turnstile.render(root.querySelector('.nla-captcha'), {
+      sitekey: root.dataset.sitekey, appearance: 'interaction-only', language: 'es',
+      theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+      callback: (t) => { human = t; btn.disabled = false },
+      'expired-callback': () => { human = null; btn.disabled = true },
+      'error-callback': () => say('No se pudo cargar la verificación. Recarga la página.', true),
+    })
+  }
+  const s = document.createElement('script')
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__nlaTs'
+  s.async = true; s.onerror = () => say('No se pudo cargar la verificación. Recarga la página.', true)
+  document.head.appendChild(s)
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; say('Un momento…')
+    try {
+      const res = await fetch("{{ if $confirm }}/api/confirm{{ else }}/api/unsubscribe{{ end }}", {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, turnstile: human }),
+      })
+      const data = await res.json().catch(() => ({ error: 'La verificación de seguridad ha fallado. Recarga la página e inténtalo otra vez.' }))
+      if (!res.ok) throw new Error(data.error || 'Algo ha fallado. Inténtalo de nuevo.')
+      btn.hidden = true
+      history.replaceState(null, '', location.pathname) // quita el código de la barra de direcciones
+      say({{ if $confirm }}'Hecho. Te llegará lo que publique en el futuro.'{{ else }}'Hecho. Tu email se ha borrado y no recibirás más correos.'{{ end }})
+    } catch (e) { say(e.message, true); human = null; turnstile.reset(widget) } // el token de Turnstile es de un solo uso
+  })
+})()
+</script>

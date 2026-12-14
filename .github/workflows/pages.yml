@@ -44,9 +44,13 @@ jobs:
           # Variables para la producción
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
+          # Newsletter: fuera de main se usa el Turnstile de pruebas. La rama "newsletter" se sirve
+          # en pruebas-blog.pgscom.es, donde /api/* es el Worker de pruebas (otra base de datos).
+          HUGO_PARAMS_NEWSLETTER_TURNSTILESITEKEY: ${{ github.ref_name != 'main' && '0x4AAAAAAGuJe3Z2LPHF06do' || '0x4AAAAAAGuO1axIKnk-g-Bu' }}
+          HUGO_BASEURL: ${{ github.ref_name == 'newsletter' && 'https://pruebas-blog.pgscom.es/' || 'https://blog.pgscom.es/' }}
         run: |
           # Genera el sitio en la carpeta ./public
-          hugo --minify -d ./public --baseURL https://blog.pgscom.es/
+          hugo --minify -d ./public --baseURL "$HUGO_BASEURL"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

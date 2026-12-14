@@ -68,3 +68,18 @@
 #   name = "Categories"
 #   pageRef = "categories"
 #   weight = 20
+
+[[main]]
+  name = "Newsletter"
+  pageRef = "newsletter"
+  weight = 15
+
+[[footer]]
+  name = "Newsletter"
+  pageRef = "newsletter"
+  weight = 10
+
+[[footer]]
+  name = "Privacidad"
+  pageRef = "privacidad"
+  weight = 20
