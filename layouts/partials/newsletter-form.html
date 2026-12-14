@@ -1,0 +1,101 @@
+{{/* Formulario de la newsletter. El script de Turnstile (Cloudflare) solo se carga
+     cuando alguien toca el campo: quien no se suscribe no descarga nada de terceros. */}}
+<form class="nl" novalidate data-sitekey="{{ site.Params.newsletter.turnstileSiteKey }}" data-api="{{ site.Params.newsletter.api }}">
+  <label class="nl-lead" for="nl-email-{{ .File.UniqueID | default "x" }}">
+    <strong>¿Te aviso cuando publique algo nuevo?</strong>
+    Un correo por artículo, nada más. Te das de baja con un clic.
+  </label>
+  <div class="nl-row">
+    <input id="nl-email-{{ .File.UniqueID | default "x" }}" class="nl-input" type="email" name="email"
+      autocomplete="email" placeholder="tu@correo.com" required maxlength="254">
+    <button class="nl-btn" type="submit">Suscribirme</button>
+  </div>
+  <div class="nl-captcha"></div>
+  <p class="nl-msg" role="status" aria-live="polite"></p>
+  <p class="nl-fine">Solo guardo tu email y lo uso únicamente para esto. <a href="/privacidad/">Privacidad</a></p>
+</form>
+
+{{ if not (.Scratch.Get "nl-assets") }}{{ .Scratch.Set "nl-assets" true }}
+<style>
+  .nl { margin: 2.5rem 0 2rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: .5rem;
+        background: rgba(var(--color-primary-500), .06); }
+  .nl-lead { display: block; margin-bottom: .9rem; line-height: 1.5;
+             color: rgb(var(--color-neutral-700)); }
+  .nl-lead strong { display: block; font-size: 1.15rem; color: rgb(var(--color-neutral-900)); }
+  .nl-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .nl-input { flex: 1 1 14rem; min-width: 0; padding: .65rem .85rem; border-radius: .375rem;
+              border: 1px solid rgb(var(--color-neutral-300)); background: rgb(var(--color-neutral));
+              color: rgb(var(--color-neutral-900)); font: inherit; }
+  .nl-input:focus { outline: 2px solid rgb(var(--color-primary-500)); outline-offset: 1px; }
+  .nl-btn { padding: .65rem 1.15rem; border: 0; border-radius: .375rem; cursor: pointer; font: inherit;
+            font-weight: 600; background: rgb(var(--color-primary-700)); color: #fff;
+            transition: background-color .15s; }
+  .nl-btn:hover { background: rgb(var(--color-primary-800)); }
+  .nl-btn:disabled { opacity: .6; cursor: progress; }
+  .nl-captcha:not(:empty) { margin-top: .75rem; }
+  .nl-msg { margin: .6rem 0 0; min-height: 1.5em; font-weight: 500; color: rgb(var(--color-neutral-800)); }
+  .nl-msg:empty { min-height: 0; margin: 0; }
+  .nl-msg.err { color: #b42318; }
+  .nl-fine { margin: .75rem 0 0; font-size: .85rem; color: rgb(var(--color-neutral-500)); }
+  .nl-fine a { color: inherit; }
+  .dark .nl { background: rgba(var(--color-primary-400), .08); }
+  .dark .nl-lead { color: rgb(var(--color-neutral-300)); }
+  .dark .nl-lead strong, .dark .nl-msg { color: rgb(var(--color-neutral-100)); }
+  .dark .nl-input { background: rgb(var(--color-neutral-800)); border-color: rgb(var(--color-neutral-600));
+                    color: rgb(var(--color-neutral-50)); }
+  .dark .nl-msg.err { color: #fda29b; }
+  .dark .nl-fine { color: rgb(var(--color-neutral-400)); }
+</style>
+<script>
+(() => {
+  let tsLoad
+  const loadTurnstile = () => tsLoad ||= new Promise((ok, ko) => {
+    window.__nlTs = ok
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__nlTs'
+    s.async = true; s.onerror = () => ko(new Error('turnstile'))
+    document.head.appendChild(s)
+  })
+
+  document.querySelectorAll('form.nl').forEach((form) => {
+    const input = form.querySelector('.nl-input'), btn = form.querySelector('.nl-btn')
+    const msg = form.querySelector('.nl-msg'), box = form.querySelector('.nl-captcha')
+    let token = null, widget = null, waiting = null
+    const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err) }
+
+    const ensureWidget = () => loadTurnstile().then(() => {
+      if (widget !== null) return
+      widget = turnstile.render(box, {
+        sitekey: form.dataset.sitekey, appearance: 'interaction-only', language: 'es',
+        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+        callback: (t) => { token = t; waiting?.() },
+        'expired-callback': () => { token = null },
+        'error-callback': () => { btn.disabled = false; say('No se pudo cargar la verificación. Recarga la página.', true) },
+      })
+    })
+    input.addEventListener('focus', () => ensureWidget().catch(() => {}), { once: true })
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      if (!input.checkValidity()) return say('Escribe un email válido.', true)
+      btn.disabled = true; say('Un momento…')
+      try {
+        await ensureWidget()
+        if (!token) await new Promise((r) => (waiting = r))
+        const res = await fetch(form.dataset.api + "/api/subscribe", {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: input.value, turnstile: token }),
+        })
+        const data = await res.json().catch(() => ({ error: 'La verificación de seguridad ha fallado. Recarga la página e inténtalo otra vez.' }))
+        if (!res.ok) throw new Error(data.error)
+        form.querySelector('.nl-row').hidden = true
+        say('Listo. Te he enviado un correo: abre el enlace para confirmar la suscripción.')
+      } catch (err) {
+        say(err.message === 'turnstile' || !err.message ? 'Algo ha fallado. Inténtalo de nuevo.' : err.message, true)
+        token = null; if (widget !== null) turnstile.reset(widget)
+      } finally { btn.disabled = false }
+    })
+  })
+})()
+</script>
+{{ end }}

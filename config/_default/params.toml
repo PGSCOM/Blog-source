@@ -170,3 +170,9 @@ forgejoDefaultServer = "https://v8.next.forgejo.org"
 [rssnext]
   # feedId = ""
   # userId = ""
+[newsletter]
+  # Clave pública del widget de Turnstile de producción (con pre-clearance para la regla WAF).
+  turnstileSiteKey = "0x4AAAAAAGuO1axIKnk-g-Bu"
+  # Dónde está la API. Vacío = mismo dominio (blog.pgscom.es/api/*).
+  # Las previews de ramas lo sobrescriben desde el workflow para usar la API de pruebas.
+  api = ""

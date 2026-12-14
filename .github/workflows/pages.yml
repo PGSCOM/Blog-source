@@ -44,6 +44,10 @@ jobs:
           # Variables para la producción
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
+          # Newsletter: las ramas que no son main (previews en *.blog-az0.pages.dev) usan la API
+          # y el Turnstile de pruebas, para no tocar los suscriptores reales.
+          HUGO_PARAMS_NEWSLETTER_API: ${{ github.ref_name != 'main' && 'https://pgscom-newsletter-test.pgscom.workers.dev' || '' }}
+          HUGO_PARAMS_NEWSLETTER_TURNSTILESITEKEY: ${{ github.ref_name != 'main' && '0x4AAAAAAGuJe3Z2LPHF06do' || '0x4AAAAAAGuO1axIKnk-g-Bu' }}
         run: |
           # Genera el sitio en la carpeta ./public
           hugo --minify -d ./public --baseURL https://blog.pgscom.es/
