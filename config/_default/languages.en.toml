@@ -9,8 +9,8 @@ title = "PGSCOM"
   isoCode = "en"
   rtl = false
   dateFormat = "2 January 2006"
-   logo = "logomin.png"
-   secondaryLogo = "/logomin.png"
+   logo = "logo-p.webp"
+   secondaryLogo = "logo-p.webp"
    description = "Blog of PGSCOM"
    copyright = "Pablo García"
 

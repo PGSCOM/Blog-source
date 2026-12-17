@@ -1,5 +1,5 @@
 {{ $filters := slice
-	(images.Text "PGSCOM" (dict "color" "#000" "size" 55 "x" 145 "y" 45 "font" (resources.Get "HubotSansCondensed-SemiBold.ttf")))
+	(images.Text "GSCOM" (dict "color" "#000" "size" 119 "x" 105 "y" 8 "font" (resources.Get "PGSText.ttf")))
 }}
 {{ $charsPerLine := 30 }}
 {{ $count := math.Add (len (seq 0 $charsPerLine (strings.CountRunes .Title))) -1 }}

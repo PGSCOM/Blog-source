@@ -21,7 +21,7 @@ mainSections = ["posts"]
 # robots = ""
 
 disableImageOptimization = false
-disableTextInHeader = false
+disableTextInHeader = true
 # backgroundImageWidth = 1200
 
 defaultBackgroundImage = "images/v3/site-background.svg"
