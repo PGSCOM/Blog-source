@@ -1,0 +1,100 @@
+<div class="main-menu flex items-center w-full gap-2 p-1 pl-0">
+  {{/* Logo: el wordmark PGSCOM renderizado en Blender. Cian sobre el modo
+       oscuro, versión tinta (render aparte) sobre el claro. Imagen fija por
+       defecto; si el navegador pinta VP9 con alfa (no Safari) pasa a vídeo. */}}
+  <div>
+    <a href="{{ "" | relLangURL }}" class="flex">
+      <span class="sr-only">{{ .Site.Title | markdownify }}</span>
+      <img src="/wordmark/pgscom-96.webp" width="560" height="96"
+        class="logo wordmark-pgscom nozoom" alt="" aria-hidden="true">
+    </a>
+  </div>
+  <script>
+    (() => {
+      const html = document.documentElement;
+      const conVideo = !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+      const els = [...document.querySelectorAll('.main-menu .wordmark-pgscom')].map((img) => {
+        if (!conVideo) return img;
+        const v = document.createElement('video');
+        v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+        v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true');
+        v.width = img.width; v.height = img.height; v.className = img.className;
+        img.replaceWith(v);
+        return v;
+      });
+      const poner = () => {
+        const base = '/wordmark/pgscom' + (html.classList.contains('dark') ? '' : '-oscuro') + '-96';
+        els.forEach((el) => {
+          if (!conVideo) { el.src = base + '.webp'; return; }
+          if (el.src.endsWith(base + '.webm')) return;
+          const t = el.currentTime || 0;
+          el.poster = base + '.webp'; el.src = base + '.webm';
+          el.currentTime = t; el.play().catch(() => {});
+        });
+      };
+      poner();
+      new MutationObserver(poner).observe(html, { attributes: true, attributeFilter: ['class'] });
+    })();
+  </script>
+  {{ if not .Site.Params.disableTextInHeader | default true }}
+    <a href="{{ "" | relLangURL }}" class="text-base font-medium truncate min-w-0 shrink">
+      {{ .Site.Title | markdownify }}
+    </a>
+  {{ end }}
+  <div class="flex items-center ms-auto">
+    <div class="hidden md:flex">
+      {{ partial "header/components/desktop-menu.html" . }}
+    </div>
+    <div class="flex md:hidden">
+      {{ partial "header/components/mobile-menu.html" . }}
+    </div>
+  </div>
+</div>
+
+{{ if .Site.Menus.subnavigation }}
+  <nav id="main-menu" aria-label="{{ i18n "nav.main_menu" }}">
+    <div
+      class="main-menu flex pb-3 flex-col items-end justify-between md:justify-start space-x-3 {{ if .Site.Params.Logo }}
+        -mt-[15px]
+      {{ end }}">
+      <div class="hidden md:flex items-center space-x-5">
+        {{ range .Site.Menus.subnavigation }}
+          <a
+            href="{{ .URL }}"
+            {{ if or (strings.HasPrefix .URL "http:" ) (strings.HasPrefix .URL "https:" ) }}
+              target="_blank"
+            {{ end }}
+            class="flex items-center bf-icon-color-hover">
+            {{ if .Pre }}
+              <span {{ if and .Pre .Name }}class="mr-1"{{ end }}>
+                {{ partial "icon.html" .Pre }}
+              </span>
+            {{ end }}
+            <span class="text-xs font-light" title="{{ .Title }}">
+              {{ .Name | markdownify }}
+            </span>
+          </a>
+        {{ end }}
+      </div>
+    </div>
+  </nav>
+{{ end }}
+
+{{ if .Site.Params.highlightCurrentMenuArea }}
+  <script>
+    (function () {
+      var mainmenu = document.querySelector(".main-menu");
+      if (!mainmenu) return;
+
+      var path = window.location.pathname;
+      var links = mainmenu.querySelectorAll('a[href="' + path + '"]');
+
+      links.forEach(function (link) {
+        var targets = link.querySelectorAll("span");
+        targets.forEach(function (el) {
+          el.classList.add("active");
+        });
+      });
+    })();
+  </script>
+{{ end }}
